@@ -2,7 +2,7 @@
    1. Keeps the app itself on the phone, so it opens with no signal.
    2. On Android (Background Sync), finishes queued uploads after the app is closed.
       iPhone has no Background Sync: there, the page uploads whenever it is open. */
-const SHELL = 'ld-shell-v5';
+const SHELL = 'ld-shell-v6';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ld-shell-') && k !== SHELL).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -43,7 +43,7 @@ async function drainOnce() {
       if (b) { const r = await api({ op: 'put', itemId: it.itemId, name: it.names[i], mime: b.type || 'image/jpeg', b64: await b64(b) }); if (!r.ok) throw new Error(r.error || 'server'); }
       it.sent[i] = true; await req('items', 'readwrite', s => s.put(it));
     }
-    const c = await api({ op: 'commit', itemId: it.itemId, names: it.names, note: it.note, hints: it.hints, capturedAt: it.capturedAt });
+    const c = await api({ op: 'commit', itemId: it.itemId, names: it.names, note: it.note, from: it.from || '', hints: it.hints, capturedAt: it.capturedAt });
     if (!c.ok) throw new Error(c.error || 'commit');
     it.committed = true; await req('items', 'readwrite', s => s.put(it));
     for (const n of it.names) await req('blobs', 'readwrite', s => s.delete(it.itemId + '/' + n));

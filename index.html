@@ -1895,6 +1895,12 @@ dialog.ssheet:not([open]) { translate: var(--off) 0; opacity: var(--hs-sheet-o);
     <input type="file" id="libIn" accept="image/*" multiple hidden>
 
     <div class="tf filled">
+      <label for="from">Your name</label>
+      <input id="from" maxlength="60" autocomplete="name" placeholder="Who's sending these">
+      <span class="sup">Remembered on this phone</span>
+    </div>
+
+    <div class="tf filled">
       <label for="note">Note</label>
       <textarea id="note" rows="3" maxlength="4000" placeholder="What it is, condition, anything you know"></textarea>
       <span class="sup">Tap the keyboard mic to dictate</span>
@@ -3010,6 +3016,8 @@ dialog.ssheet:not([open]) { translate: var(--off) 0; opacity: var(--hs-sheet-o);
   // drafts survive the page being killed mid-note
   $('note').oninput = function () { try { localStorage.setItem('ld-draft-v1', this.value); } catch (e) {} };
   try { $('note').value = localStorage.getItem('ld-draft-v1') || ''; } catch (e) {}
+  $('from').oninput = function () { try { localStorage.setItem('ld-from-v1', this.value); } catch (e) {} };
+  try { $('from').value = localStorage.getItem('ld-from-v1') || ''; } catch (e) {}
 
   function hints() {
     var h = {};
@@ -3031,7 +3039,7 @@ dialog.ssheet:not([open]) { translate: var(--off) 0; opacity: var(--hs-sheet-o);
     var btn = $('send');
     btn.disabled = true; btn.textContent = 'Saving…';
     var h = hints(), deep = !!h.deep, item = {
-      itemId: newId(), note: $('note').value.trim(), hints: h, capturedAt: new Date().toISOString(),
+      itemId: newId(), note: $('note').value.trim(), from: $('from').value.trim(), hints: h, capturedAt: new Date().toISOString(),
       names: [], sent: [], committed: false, fails: 0, stuck: false, lastError: '', thumb: ''
     };
     var shots = S.shots.slice();
@@ -3128,7 +3136,7 @@ dialog.ssheet:not([open]) { translate: var(--off) 0; opacity: var(--hs-sheet-o);
       });
     });
     return chain.then(function () {
-      return api({ op: 'commit', itemId: it.itemId, names: it.names, note: it.note, hints: it.hints, capturedAt: it.capturedAt }, 30000);
+      return api({ op: 'commit', itemId: it.itemId, names: it.names, note: it.note, from: it.from || '', hints: it.hints, capturedAt: it.capturedAt }, 30000);
     }).then(function (r) {
       if (!r.ok && r.missing) {                                  // server lost a photo: resend those
         r.missing.forEach(function (n) { var i = it.names.indexOf(n); if (i >= 0) it.sent[i] = false; });
